@@ -429,15 +429,12 @@
     }
   }
 
-  // Two views, switched next to the filters (Gallery / Index) and kept for the
-  // rest of the visit; the page opens on the Gallery (as work.html is written,
-  // so nothing switches on load). Index is the list with the image column; Gallery is a grid
-  // of every listed project's first image, two per row, each over the project's
-  // line of info laid out as in the list. Clicking one opens the project in the
-  // viewer. The grid follows the list's typology filter and order (showGallery).
+  // The Gallery: a grid of every listed project's first image, two per row,
+  // each over the project's line of info laid out as in the list. Clicking one
+  // opens the project in the viewer. The grid follows the list's typology
+  // filter and order (showGallery); the list itself isn't shown.
   var fullPane = document.querySelector('.pane-full');
-  var viewButtons = Array.prototype.slice.call(document.querySelectorAll('.filter-view button'));
-  if (gallery && fullPane && viewButtons.length) {
+  if (gallery && fullPane) {
     var covers = fullPane.querySelector('.covers');
     var coversEmpty = covers.querySelector('.covers-empty');
     var cards = {};
@@ -482,31 +479,13 @@
       coversEmpty.hidden = any;
     };
 
-    var panesIndex = [document.querySelector('.pane-list'), document.querySelector('.pane-gallery')];
-    var setView = function (view, remember) {
-      var full = view === 'full';
-      panesIndex.forEach(function (pane) { pane.hidden = full; });
-      fullPane.hidden = !full;
-      document.body.classList.toggle('is-full', full);
-      viewButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === view)); });
-      if (remember !== false) {
-        try { sessionStorage.setItem('workView', view); } catch (e) {}
-      }
-      document.dispatchEvent(new CustomEvent('work:view')); // scroll.js
-    };
-    viewButtons.forEach(function (b) {
-      b.addEventListener('click', function () { setView(b.dataset.view); });
-    });
-    // On phones there's only the Gallery (styles.css hides the switch); the
-    // view picked on a larger screen comes back if the window grows again
-    var phone = matchMedia('(max-width: 640px)');
-    var fitView = function () {
-      var savedView = null;
-      try { savedView = sessionStorage.getItem('workView'); } catch (e) {}
-      setView(phone.matches || savedView !== 'index' ? 'full' : 'index', false);
-    };
-    fitView();
-    phone.addEventListener('change', fitView);
+    // only the Gallery, at every size: the list (which the filters sort) and
+    // its image column stay hidden
+    document.querySelector('.pane-list').hidden = true;
+    document.querySelector('.pane-gallery').hidden = true;
+    fullPane.hidden = false;
+    document.body.classList.add('is-full');
+    document.dispatchEvent(new CustomEvent('work:view')); // scroll.js
   }
 
   // Pointing at a row (or reaching it with the keyboard) previews its first
@@ -604,13 +583,11 @@
     });
     labelYear();
     labelToggle();
-    fitFilters();
   }
 
-  // The typologies fold into one line, "Filter: All ↓" (Filtro: Todos in
-  // Portuguese), next to Year, on phones and wherever they wouldn't fit on
-  // one line beside it (.is-compact, fitFilters below); tapping it opens them
-  // below, one per line, and choosing one closes them again (styles.css)
+  // The typologies fold into one line, "Filters: All ↓" (Filtros: Todos in
+  // Portuguese), next to Year, at every size (.is-compact); tapping it opens
+  // them below, one per line, and choosing one closes them again (styles.css)
   var bar = document.querySelector('.filters-bar');
   var typesBox = document.querySelector('.filter-types');
   var toggle = document.createElement('button');
@@ -623,7 +600,7 @@
   function labelToggle() {
     var open = bar.classList.contains('is-open');
     var active = typeButtons.filter(function (b) { return b.dataset.type === state.type; })[0];
-    var word = document.documentElement.lang === 'pt' ? 'Filtro' : 'Filter';
+    var word = document.documentElement.lang === 'pt' ? 'Filtros' : 'Filters';
     var label = document.createElement('span');
     var name = document.createElement('b');
     name.textContent = active.firstElementChild.textContent;
@@ -640,47 +617,26 @@
     var bottom = last.getBoundingClientRect().bottom + parseFloat(getComputedStyle(last).marginBottom);
     typesBox.style.setProperty('--types-h', bottom - top + 'px');
   }
+  // (cut at its edges while it moves; once open, the letters below its
+  // last line show: .is-settled, styles.css)
   function setMenu(open) {
     if (open) measureTypes();
+    bar.classList.remove('is-settled');
     bar.classList.toggle('is-open', open);
+    // no animation (reduced motion): it's settled straight away
+    if (open && parseFloat(getComputedStyle(typesBox).transitionDuration) === 0) bar.classList.add('is-settled');
     labelToggle();
   }
+  typesBox.addEventListener('transitionend', function (e) {
+    if (e.target === typesBox && e.propertyName === 'height' && bar.classList.contains('is-open')) bar.classList.add('is-settled');
+  });
   toggle.addEventListener('click', function () { setMenu(!bar.classList.contains('is-open')); });
   document.addEventListener('langchange', labelToggle);
 
-  // Folded or on one line: on one line the typologies need their own widths
-  // (as they are in the folded list too) plus, between each two, the stroke
-  // with 10px on either side; beside Year, a gutter apart. Measured whenever
-  // that could change: the window's size, the language, the active one
-  // (bold), the font coming in.
-  var phoneFilters = matchMedia('(max-width: 640px)');
-  function fitFilters() {
-    var fold = phoneFilters.matches;
-    if (!fold) {
-      var style = getComputedStyle(document.documentElement);
-      var stroke = parseFloat(style.getPropertyValue('--stroke')) || 2;
-      var gutter = parseFloat(style.getPropertyValue('--gutter')) || 15;
-      // (each word's own width, without the stroke drawn after it on one line)
-      var word = document.createRange();
-      var needed = typeButtons.reduce(function (sum, b) {
-        word.selectNodeContents(b.firstElementChild.firstChild);
-        return sum + word.getBoundingClientRect().width;
-      }, 0) + (typeButtons.length - 1) * (20 + stroke);
-      var sort = bar.querySelector('.filter-sort');
-      var room = bar.getBoundingClientRect().width - (sort ? sort.getBoundingClientRect().width + gutter : 0);
-      fold = needed > room;
-    }
-    if (fold === bar.classList.contains('is-compact')) return;
-    bar.classList.toggle('is-compact', fold);
-    if (!fold) setMenu(false);
-  }
-  new ResizeObserver(fitFilters).observe(bar);
-  window.addEventListener('resize', fitFilters);
-  document.addEventListener('langchange', fitFilters);
-  if (document.fonts) document.fonts.ready.then(fitFilters);
+  bar.classList.add('is-compact');
   // the page opening in Portuguese: lang.js translates the typologies once
   // the page is read, after this first ran, so the labels follow then
-  document.addEventListener('DOMContentLoaded', function () { labelYear(); labelToggle(); fitFilters(); });
+  document.addEventListener('DOMContentLoaded', function () { labelYear(); labelToggle(); });
 
   // Year (Ano in Portuguese, lang.js), with its arrow; both arrows' widths
   // are reserved in styles.css
@@ -696,7 +652,7 @@
     b.addEventListener('click', function () {
       // clicking the active typology again goes back to All
       state.type = b.dataset.type === state.type ? 'all' : b.dataset.type;
-      bar.classList.remove('is-open');
+      bar.classList.remove('is-open', 'is-settled');
       apply();
     });
   });

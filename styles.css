@@ -569,10 +569,11 @@ figure.poster {
 .project .year { text-align: right; }
 
 /* Work filters: one row above the project list, on its grid. The typologies
-   (one at a time) on the left above the names, Year on the right above the
-   years. The active option is ExtraBold, like an open project. The row comes
-   30px below the menu and 30px above the start of the list; when the
-   typologies wrap to a second line, the list moves down with them. */
+   (one at a time) on the left, Year in the column of ABOUT, above it (on
+   phones, at the right end). The active option is ExtraBold, like an open
+   project. The row comes 30px below the menu and 30px above the start of
+   the list; when the typologies open below "Filters", the list moves down
+   with them. */
 .filters-row { align-items: end; }
 .filters-bar {
   grid-column: 1 / 5;
@@ -618,8 +619,7 @@ figure.poster {
 }
 .filters button::before { content: attr(data-alt); }
 .filters button::after { content: attr(data-label); }
-.filter-types button:not(:last-child) > span::after,
-.filter-view button:not(:last-child) > span::after {
+.filter-types button:not(:last-child) > span::after {
   content: "";
   display: inline-block;
   width: var(--stroke);
@@ -628,49 +628,57 @@ figure.poster {
   background: var(--ink);
   translate: var(--nudge, 0px) 0;  /* onto a whole pixel (strokes.js) */
 }
-.filter-types button > span, .filter-view button > span { white-space: nowrap; }
+.filter-types button > span { white-space: nowrap; }
 /* the space after each stroke (0.222em in this typeface) made up to 10px */
-.filter-types, .filter-view { word-spacing: calc(10px - 0.222em); }
-.filter-types button::after, .filter-view button::after { content: none; }
-/* the view switch (Index / Gallery, work.js), from column 5, on the same line */
-.filter-view { grid-column: 5 / -1; text-box: trim-both cap alphabetic; }
+.filter-types { word-spacing: calc(10px - 0.222em); }
+.filter-types button::after { content: none; }
 .filters button[aria-pressed="true"] { font-weight: 800; }
 @media (hover: hover) {
   .filters button:hover { font-weight: 800; }
 }
 .filters button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-/* "Filter: All ↓" (work.js): on phones, and wherever the typologies
-   wouldn't fit on one line next to Year (.is-compact, work.js) */
+/* "Filters: All ↓" (work.js), at every size (.is-compact, work.js) */
 .filters .filter-toggle { display: none; }
 .filter-toggle b { font-weight: 800; }
-/* Then the typologies fold into "Filter: All ↓" next to Year; open, they're
+/* Then the typologies fold into "Filters: All ↓" next to Year; open, they're
    a list below, one per line, without the strokes (work.js). It opens like
-   the phones' menu: it grows in 1s, pushing the projects down, with the list
-   riding down at its bottom edge (set at the bottom, it's cut at the top),
-   and shrinks back the same way. It's cut a gutter below "Filter" and its
-   last line stays a block's space above the projects all along (its height
-   counts that gutter); the letters below the last baseline aren't cut. The
-   list's height is measured (--types-h, work.js). */
+   About's Lectures, Workshops and Academic Background (.project-text): it
+   grows in 0.35s, showing the list from its top down and pushing the
+   projects down, and shrinks back the same way. The list starts a gutter
+   below "Filters" (an empty first line, ::before) and its last line stays a
+   block's space above the projects all along (its height counts that
+   gutter). While it moves it's cut at its edges; once open (.is-settled,
+   work.js) the letters below the last baseline aren't. The list's height is
+   measured (--types-h, work.js). */
 .filters-bar.is-compact .filter-toggle { display: inline-grid; }
 .filters-bar.is-compact { flex-wrap: wrap; row-gap: 0; }
 .filters-bar.is-compact .filter-types {
   display: grid;
   justify-items: start;
-  align-content: unsafe end;
+  align-content: start;
   row-gap: var(--gutter);
   flex-basis: 100%;
   order: 1;
   position: relative;  /* (measured from, work.js) */
   height: 0;
-  clip-path: inset(var(--gutter) -100vw -1em);
+  clip-path: inset(var(--gutter) -100vw 0);
   visibility: hidden;
-  transition: height 1s ease, visibility 0s 1s;
+  transition: height 0.35s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s 0.35s;
 }
-.filters-bar.is-compact.is-open .filter-types { height: calc(var(--types-h, 0px) + var(--gutter)); visibility: visible; transition: height 1s ease, visibility 0s; }
+.filters-bar.is-compact .filter-types::before { content: ""; }
+.filters-bar.is-compact.is-open .filter-types { height: calc(var(--types-h, 0px) + var(--gutter)); visibility: visible; transition: height 0.35s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s; }
+.filters-bar.is-compact.is-open.is-settled .filter-types { clip-path: inset(var(--gutter) -100vw -1em); }
 @media (prefers-reduced-motion: reduce) {
   .filters-bar.is-compact .filter-types, .filters-bar.is-compact.is-open .filter-types { transition: none; }
 }
 .filters-bar.is-compact .filter-types button:not(:last-child) > span::after { content: none; }
+/* desktop and tablet: on the page's grid, Year starting where ABOUT does */
+@media (min-width: 641px) {
+  .filters-bar { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .filters-bar .filter-toggle { grid-column: 1 / 5; grid-row: 1; justify-self: start; }
+  .filter-sort { grid-column: 5 / -1; grid-row: 1; }
+  .filters-bar.is-compact .filter-types { grid-column: 1 / -1; grid-row: 2; }
+}
 .filters-empty { grid-column: 1 / -1; }
 /* with no project in the typology, the list's top line goes too (work.js) */
 .projects.is-empty::before { content: none; }
@@ -1063,8 +1071,8 @@ body.viewer-open .site-header .tools { pointer-events: auto; }
   body.page-home[data-dense] { --visible: 4; }
   /* the blocks two to a row (on a phone, one: 2 columns is the whole width) */
   .page-work .filters-row { row-gap: var(--gutter); }
-  /* the view switch on a line of its own, under the filters */
-  .filter-view { grid-column: 1 / -1; }
+  .filters-bar .filter-toggle { grid-column: 1 / 3; }
+  .filter-sort { grid-column: 3 / -1; }
   /* Full view: one project per row */
   .cover { grid-column: 1 / -1; }
   /* Index view: just the list; a project opens in the viewer (work.js), so
@@ -1248,8 +1256,6 @@ body.viewer-open .site-header .tools { pointer-events: auto; }
   .footer-short { display: inline; }
   .project-head { row-gap: 10px; }
   .filters-bar { grid-column: 1 / -1; }
-  /* Work: only the Gallery on phones, so no Index / Gallery switch (work.js) */
-  .filter-view { display: none; }
   /* Gallery: one line, the name and, at the end, the year; no typology
      (the project's full view still shows it) */
   .cover-info { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gutter); }

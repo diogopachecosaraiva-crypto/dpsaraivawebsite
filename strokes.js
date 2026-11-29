@@ -14,7 +14,7 @@
 
   function snap() {
     // the filters' strokes end their word's span (styles.css)
-    document.querySelectorAll('.filter-types button:not(:last-child) > span, .filter-view button:not(:last-child) > span').forEach(function (span) {
+    document.querySelectorAll('.filter-types button:not(:last-child) > span').forEach(function (span) {
       var width = parseFloat(getComputedStyle(span, '::after').width);
       span.style.setProperty('--nudge', onPixel(span.getBoundingClientRect().right - width) + 'px');
     });
