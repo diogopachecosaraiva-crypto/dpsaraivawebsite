@@ -551,13 +551,24 @@
   if (!list || !typeButtons.length) { showGallery(); return; }
   list.classList.add('is-filterable');
 
+  // each typology by its filter's key, whichever language the rows are
+  // written in (on the Portuguese pages "Cartaz" is the poster filter's)
+  var typeKeys = {};
+  typeButtons.forEach(function (b) {
+    typeKeys[b.dataset.type] = b.dataset.type;
+    if (b.dataset.label) typeKeys[b.dataset.label.toLowerCase()] = b.dataset.type;
+  });
+
   var projects = Array.prototype.slice.call(list.querySelectorAll('.project')).map(function (el, i) {
     var meta = el.querySelectorAll('.meta > span');
     return {
       el: el,
       head: el.querySelector('.project-head'),
       index: i, // the original order breaks ties
-      types: meta[0].textContent.split(',').map(function (t) { return t.trim().toLowerCase(); }),
+      types: meta[0].textContent.split(',').map(function (t) {
+        t = t.trim().toLowerCase();
+        return typeKeys[t] || t;
+      }),
       year: parseInt(meta[1].textContent, 10) || 0
     };
   });
