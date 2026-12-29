@@ -809,10 +809,11 @@ img.shot, video.shot { display: block; object-fit: cover; }
    margin to margin in its own proportions (below). It scrolls like the Work
    columns.
    In place of the site's menu, the project's line of info (.viewer-bar):
-   the viewer starts 15px below it (--bar-h, work.js: lower if the name or
-   the typology takes two lines), so what scrolls up stops 15px from it, and
+   the viewer starts 15px below it (--bar-h, work.js: lower if the name
+   takes two lines), so what scrolls up stops 15px from it, and
    its content starts 15px lower (30px below it, as on the Info page). The
-   project's collaborators and text come first, above the images. */
+   project's typology and year, collaborators and text come first, above the
+   images. */
 .viewer {
   position: fixed;
   inset: 0;
@@ -825,26 +826,13 @@ img.shot, video.shot { display: block; object-fit: cover; }
 }
 .viewer::-webkit-scrollbar { display: none; }
 .viewer[hidden] { display: none; }
-/* while it's open (work.js), of the menu only EN / PT stays, where it is,
-   fixed at the top over the project's line */
-body.viewer-open .site-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 11;
-  height: round(var(--gutter) + 1cap + var(--gutter), 1px);
-  background: none;
-  pointer-events: none;
-}
-body.viewer-open .site-header a { visibility: hidden; }
-body.viewer-open .site-header .tools { pointer-events: auto; }
+/* while it's open (work.js) the menu, EN / PT too, gives way to the
+   project's line */
+body.viewer-open .site-header { visibility: hidden; }
 /* The project's line, in the menu's ExtraBold and on its columns: the name
-   in DPS's place, the typology in PROJECTS's, the year in ABOUT's, and Close, in
-   the text's weight, from column 7. On tablet one column each (Close in
-   column 4); on phones the name across the line and Close at the right,
-   where MENU + is (which gives way to it), the typology and the year above
-   the text instead. */
+   in DPS's place and Close, in the text's weight, at the right margin, where
+   EN / PT is (on phones MENU +), which give way to it. The typology and the
+   year are with the collaborators, below (.viewer-info). */
 .viewer-bar {
   position: fixed;
   top: 0;
@@ -860,12 +848,9 @@ body.viewer-open .site-header .tools { pointer-events: auto; }
   font-weight: 800;
 }
 .viewer-bar[hidden] { display: none; }
-.viewer-bar .name { grid-column: 1 / 3; }
-.viewer-bar .meta { display: contents; }
-.viewer-bar .meta > span:first-child { grid-column: 3 / 5; }
-.viewer-bar .year { grid-column: 5 / 7; justify-self: start; }
-.viewer-close { grid-column: 7 / 8; justify-self: start; font-weight: 600; }
-.viewer-bar .name, .viewer-bar .meta > span, .viewer-close > span { text-box: trim-both cap alphabetic; }
+.viewer-bar .name { grid-column: 1 / -2; }
+.viewer-close { grid-column: -2; justify-self: end; font-weight: 600; }
+.viewer-bar .name, .viewer-close > span { text-box: trim-both cap alphabetic; }
 .viewer-close {
   display: grid;
   margin: 0;
@@ -896,15 +881,21 @@ body.viewer-open .site-header .tools { pointer-events: auto; }
   justify-items: center;
   gap: var(--gutter);
 }
-/* At the top, the collaborators, and the text from column 5 on desktop (on
-   tablet under them, a line left empty between them, as in the list). On
-   phones the typology and the year come first, the year level with ABOUT in
-   the menu (work.js), and the collaborators go with the text. */
+/* At the top, the typology and the year (on phones on one line, the year
+   level with ABOUT in the menu, work.js), under them the collaborators, a
+   block's space apart, and the text from column 5 on desktop (on tablet under
+   them, a line left empty between them, as in the list). On phones the
+   collaborators go with the text. */
 .viewer-content { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .viewer-info { grid-column: 1 / -1; }
 .viewer-info[hidden] { display: none; }
 .viewer-info .meta { display: grid; grid-template-columns: calc(var(--info-x, 50%) - var(--gutter)) auto; justify-content: start; column-gap: var(--gutter); font-weight: 800; }
 .viewer-info .meta > span { text-box: trim-both cap alphabetic; }
+.viewer-info .meta + p { margin-top: var(--space); }
+/* on desktop and tablet the year under the typology, a line below it */
+@media (min-width: 641px) {
+  .viewer-info .meta { grid-template-columns: minmax(0, 1fr); row-gap: calc(1lh - 1cap); }
+}
 .viewer-text { grid-column: 1 / -1; }
 .viewer-text p + p { padding-top: var(--space); }
 /* the images start 30px below the info and the text */
@@ -931,18 +922,11 @@ body.viewer-open .site-header .tools { pointer-events: auto; }
 @media (max-width: 1100px) {
   .viewer-info:not([hidden]) + .viewer-text { margin-top: calc(var(--space) - var(--gutter)); }
 }
-@media (max-width: 1100px) {
-  .viewer-bar .name { grid-column: 1 / 2; }
-  .viewer-bar .meta > span:first-child { grid-column: 2 / 3; }
-  .viewer-bar .year { grid-column: 3 / 4; }
-  .viewer-close { grid-column: 4 / 5; }
-}
 @media (max-width: 640px) {
   .viewer-content { grid-template-columns: minmax(0, 1fr); }
   .viewer-bar { grid-template-columns: minmax(0, 1fr) auto; }
   .viewer-bar .name { grid-column: 1; }
-  .viewer-bar .meta { display: none; }
-  .viewer-close { grid-column: 2; justify-self: end; }
+  .viewer-close { grid-column: 2; }
 }
 /* As on Studio Bruto: each image from margin to margin, 3:2; a pair's
    halves fill it side by side, as tall as a single image */

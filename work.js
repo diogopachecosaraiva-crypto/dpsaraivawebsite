@@ -273,16 +273,14 @@
       });
     }, { root: viewer }) : null;
 
-    // the project's info (name, typology, year) and its text, as they are
-    // in the list (in the page's language): the info in the menu's place, the
-    // collaborators apart from the text (styles.css; on phones the typology
-    // and the year above the text, the collaborators with it)
+    // the project's info and its text, as they are in the list (in the
+    // page's language): the name in the menu's place, the typology and the
+    // year above the collaborators, apart from the text (styles.css; on
+    // phones above the text, the collaborators with it)
     function showInfo(row) {
-      var meta = row.querySelector('.meta');
-      projectLine.replaceChildren(row.querySelector('.name').cloneNode(true), meta.cloneNode(true), closeButton);
-      info.replaceChildren();
+      projectLine.replaceChildren(row.querySelector('.name').cloneNode(true), closeButton);
+      info.replaceChildren(row.querySelector('.meta').cloneNode(true));
       text.replaceChildren();
-      if (phoneViewer.matches) info.appendChild(meta.cloneNode(true));
       row.querySelectorAll('.project-text p').forEach(function (para) {
         var copy = para.cloneNode(true);
         if (!phoneViewer.matches && /^(Collaborators|Colaboradores):/.test(para.textContent)) {
@@ -291,7 +289,6 @@
           text.appendChild(copy);
         }
       });
-      info.hidden = !info.children.length;
     }
     var phoneViewer = matchMedia('(max-width: 640px)');
 
