@@ -830,7 +830,7 @@ img.shot, video.shot { display: block; object-fit: cover; }
    project's line */
 body.viewer-open .site-header { visibility: hidden; }
 /* The project's line, in the menu's ExtraBold and on its columns: the name
-   in DPS's place and Close, in the text's weight, at the right margin, where
+   in DPS's place and Close, an X, at the right margin, where
    EN / PT is (on phones MENU +), which give way to it. The typology and the
    year are with the collaborators, below (.viewer-info). */
 .viewer-bar {
@@ -849,12 +849,13 @@ body.viewer-open .site-header { visibility: hidden; }
 }
 .viewer-bar[hidden] { display: none; }
 .viewer-bar .name { grid-column: 1 / -2; }
-.viewer-close { grid-column: -2; justify-self: end; font-weight: 600; }
-.viewer-bar .name, .viewer-close > span { text-box: trim-both cap alphabetic; }
+.viewer-close { grid-column: -2; justify-self: end; align-self: start; }
+.viewer-bar .name { text-box: trim-both cap alphabetic; }
+/* (10px of room around it to click or tap, which takes up no space) */
 .viewer-close {
   display: grid;
-  margin: 0;
-  padding: 0;
+  margin: -10px;
+  padding: 10px;
   border: 0;
   background: none;
   color: inherit;
@@ -863,12 +864,21 @@ body.viewer-open .site-header { visibility: hidden; }
   line-height: inherit;
   cursor: var(--pointer);
 }
-/* on hover underlined, like the menu's links, and ExtraBold, like EN / PT */
-@media (hover: hover) {
-  .viewer-close:hover { font-weight: 800; }
-  .viewer-close:hover > span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+/* The X is drawn like MENU +'s sign: 2px strokes in ink, crossing in a
+   square a capital tall and wide, its top level with the name's capitals */
+.viewer-x { position: relative; width: 1cap; height: 1cap; }
+.viewer-x::before, .viewer-x::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1cap * 1.4142);
+  height: var(--stroke);
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
 }
-.viewer-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.viewer-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.viewer-close:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
 /* 15px of room above the first line (which also keeps the tops of its
    letters and accents, rising above their trimmed box, inside the scroll area) */
 .viewer-content {

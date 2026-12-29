@@ -161,7 +161,7 @@
   // 15px apart, each from margin to margin, 3:2 (a pair's halves side by
   // side, as tall, videos playing while in view). It scrolls freely and smoothly like the Work columns (Lenis),
   // always from the start. The project's line of info (name, typology,
-  // year) and Close take the menu's place at the top; above the images, its
+  // year) and Close (an X) take the menu's place at the top; above the images, its
   // collaborators and its text (from column 5 on desktop). At the end comes
   // the site's footer, as on the rest of the Work page: on desktop it slides
   // up once the scroll reaches the end, and the last image stops above it.
@@ -184,7 +184,7 @@
         '<div class="viewer-images"></div>' +
       '</div>' +
       '<div class="viewer-bar grid">' +
-        '<button class="viewer-close" type="button"><span data-pt="Fechar">Close</span></button>' +
+        '<button class="viewer-close" type="button" aria-label="Close" data-pt-aria-label="Fechar"><span class="viewer-x" aria-hidden="true"></span></button>' +
       '</div>';
     document.body.appendChild(viewer);
     var content = viewer.querySelector('.viewer-content');
