@@ -878,6 +878,10 @@ body.viewer-open .site-header { visibility: hidden; }
   transform: translate(-50%, -50%) rotate(45deg);
 }
 .viewer-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+/* on hover bolder, as EN / PT's ExtraBold: 3px strokes */
+@media (hover: hover) {
+  .viewer-close:hover .viewer-x::before, .viewer-close:hover .viewer-x::after { height: 3px; }
+}
 .viewer-close:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
 /* 15px of room above the first line (which also keeps the tops of its
    letters and accents, rising above their trimmed box, inside the scroll area) */
@@ -891,8 +895,8 @@ body.viewer-open .site-header { visibility: hidden; }
   justify-items: center;
   gap: var(--gutter);
 }
-/* At the top, the typology and the year (on phones on one line, the year
-   level with ABOUT in the menu, work.js), under them the collaborators, a
+/* At the top, the typology and the year on one line (the year from column 3;
+   on phones level with ABOUT in the menu, work.js), under them the collaborators, a
    block's space apart, and the text from column 5 on desktop (on tablet under
    them, a line left empty between them, as in the list). On phones the
    collaborators go with the text. */
@@ -902,9 +906,9 @@ body.viewer-open .site-header { visibility: hidden; }
 .viewer-info .meta { display: grid; grid-template-columns: calc(var(--info-x, 50%) - var(--gutter)) auto; justify-content: start; column-gap: var(--gutter); font-weight: 800; }
 .viewer-info .meta > span { text-box: trim-both cap alphabetic; }
 .viewer-info .meta + p { margin-top: var(--space); }
-/* on desktop and tablet the year under the typology, a line below it */
+/* on desktop and tablet the year on the typology's line, from column 3 */
 @media (min-width: 641px) {
-  .viewer-info .meta { grid-template-columns: minmax(0, 1fr); row-gap: calc(1lh - 1cap); }
+  .viewer-info .meta { grid-template-columns: calc(50% - var(--gutter) / 2) auto; }
 }
 .viewer-text { grid-column: 1 / -1; }
 .viewer-text p + p { padding-top: var(--space); }
